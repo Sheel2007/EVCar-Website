@@ -1,122 +1,142 @@
-import Image from "next/image"
-import { PhotoGallery } from "@/components/photo-gallery"
-import { ParticleBackground } from "@/components/particle-background"
-import { FadeIn } from "@/components/fade-in"
-import { CircuitLines } from "@/components/circuit-lines"
-import { PhaseDetails } from "@/components/phase-details"
-import { Footer } from "@/components/footer"
-import carCover from "@/public/front-view-cc.png"
+import { Stage } from '@/components/stage'
+import { Throttle } from '@/components/throttle'
 
-export default function Home() {
+const BASE = '/EVCar-Website'
+const CODE = 'https://github.com/Sheel2007/EVCar'
+const DOC = 'https://docs.google.com/document/d/198ZGn4bPbO_Ejp-BZFpTSupH--6fiNbeu99o9SlmzuQ/edit?usp=sharing'
+const INSTAGRAM = 'https://www.instagram.com/arcc_ev/'
+
+const steps = [
+  { shot: 'rods', title: 'It started as a stack of tube', body: 'The car is a Switch, a three-wheeler from Switch Labs that schools can build themselves. This stack of steel became the chassis.', img: 'rods', w: 1200, h: 1607, alt: 'Bare steel tubes laid side by side on a wooden rack in the shop' },
+  { shot: 'frame', title: 'The stack became a frame', body: 'Floor rails, a roll hoop behind the seat, a second hoop for the windscreen, and the ribs that tie them together.', img: 'frame', w: 1200, h: 1601, alt: 'The team standing behind the unpainted steel frame' },
+  { shot: 'paint', title: 'We went with purple', body: 'The bare frame sat on jack stands in the paint booth and came out metallic.', img: 'paint', w: 1200, h: 937, alt: 'The frame in the paint booth, freshly painted purple' },
+  { shot: 'motor', title: 'Motor in, wheels on', body: 'The motor lies across the frame behind the seat and drives the single back wheel. The two front wheels steer.', img: 'motor', w: 1200, h: 1605, alt: 'The finned aluminum motor beside the open electronics box, with orange high-voltage cables' },
+  { shot: 'electrics', title: 'The battery rides in the nose', body: 'The blue cells sit up front with the battery management unit beside them. High-voltage cable is always orange, so you know what not to touch.', img: 'battery', w: 1200, h: 1604, alt: 'Blue battery cells and control electronics in the open nose of the car' },
+  { shot: 'panels', title: 'Panels, glass and one seat', body: 'The windscreen says One Off. Drag the car to turn it around.', img: 'seat', w: 1200, h: 1609, alt: 'The driver’s seat and steering wheel seen from above the hood' },
+]
+
+const photos = [
+  { img: 'cockpit', w: 1200, h: 892, cap: 'Checking the touchscreen from the driver’s seat.', alt: 'Two students at the car, one in the driver’s seat looking at the dash' },
+  { img: 'dash', w: 1200, h: 903, cap: 'The throttle controls, running on a Raspberry Pi in the dash.', alt: 'Dashboard with a touchscreen showing two sliders' },
+  { img: 'trailer-front', w: 1200, h: 1586, cap: 'On the trailer and strapped down.', alt: 'The finished purple car on a trailer, seen from the front' },
+  { img: 'shop', w: 1200, h: 886, cap: 'In the shop with the lights on underneath.', alt: 'The team around the car, with purple light on the floor beneath it' },
+  { img: 'trailer-side', w: 1200, h: 903, cap: 'Side on, with the motor and orange conduit showing.', alt: 'Side view of the car on the trailer while the team ties it down' },
+]
+
+export default function Page() {
   return (
-    <main className="min-h-screen bg-black text-white overflow-hidden">
-      <ParticleBackground />
+    <>
+      <Stage />
+      <header className="top">
+        <nav aria-label="Sections">
+          <a href="#build">Build</a>
+          <a href="#throttle">Throttle</a>
+          <a href="#next">Next</a>
+          <a href="#photos">Photos</a>
+        </nav>
+      </header>
 
-      {/* Hero Section */}
-      <section className="relative pt-20 pb-32">
-        <CircuitLines className="absolute inset-0 z-0 opacity-20" />
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="flex flex-col lg:flex-row items-center gap-8">
-            <div className="lg:w-1/2">
-              <FadeIn>
-                <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-400 to-teal-400 text-transparent bg-clip-text">
-                  Career Center EV
-                </h1>
-                <p className="text-xl text-gray-300 mb-8">
-                  Pioneering the future of autonomous electric vehicles through innovative engineering and sustainable
-                  technology.
-                </p>
-                <a href="#overview">
-                  <button className="px-8 py-3 bg-gradient-to-r from-blue-500 to-teal-500 rounded-full text-white font-medium hover:shadow-lg hover:shadow-blue-500/20 transition-all duration-300">Learn More</button>
-                </a>
+      <main>
+        <section id="top" className="hero" data-shot="hero">
+          <h1>Career Center EV</h1>
+          <img className="fallback" src={`${BASE}/photos/trailer-front.webp`} alt="The finished purple car on a trailer" width={1200} height={1586} />
+          <p className="lede">Students at Arlington Career Center built this electric car. Now we’re teaching it to drive itself.</p>
+          <a className="down" href="#build">Scroll to take it apart</a>
+        </section>
 
-                {/* <button className="px-8 py-3 bg-gradient-to-r from-blue-500 to-teal-500 rounded-full text-white font-medium hover:shadow-lg hover:shadow-blue-500/20 transition-all duration-300">
-                  <a href="#overview">Learn More</a>
-                </button> */}
-              </FadeIn>
-            </div>
-            <div className="lg:w-1/2 relative">
-              <div className="absolute -inset-4 bg-gradient-to-r from-blue-500/20 to-teal-500/20 rounded-xl blur-xl"></div>
-              <div className="relative rounded-xl overflow-hidden border border-gray-800">
-                <Image
-                  src={ carCover }
-                  alt="Switch Labs Electric Vehicle"
-                  width={800}
-                  height={600}
-                  className="w-full h-auto rounded-xl"
-                />
-              </div>
-            </div>
+        <section className="scene" data-shot="intro">
+          <div className="copy">
+            <h2>One control at a time</h2>
+            <p>Handing a whole car to a computer is too much to do at once, so we split it into four phases: throttle, brakes, steering, and then driving on its own.</p>
+            <p>We finished the throttle in the 2024–25 school year. A Raspberry Pi can now move the car forward.</p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Project Overview */}
-      <section id="overview" className="py-20 bg-gray-900/50 relative">
-        <div className="container mx-auto px-4 relative z-10">
-          <FadeIn>
-            <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
-              Project <span className="text-blue-400">Overview</span>
-            </h2>
-            <div className="max-w-4xl mx-auto bg-gray-800/50 p-8 rounded-xl border border-gray-700 backdrop-blur-sm">
-              <h3 className="text-2xl font-semibold mb-4 text-blue-300">End Goal</h3>
-              {/* <p className="text-gray-300 mb-6">
-                How can we implement a custom throttle control system for the Switch Labs electric vehicle using a
-                Raspberry Pi and an MCP4725 DAC—powered by a 5 V regulated supply from the vehicle's 12 V battery—to
-                emulate a 0–3.3 V throttle signal, incorporating both a user interface and circuit control, while also
-                ensuring the system's scalability for future autonomous driving phases?
-              </p> */}
-              <p className="text-gray-300">
-                Controlling a vehicle entirely through a computer is a daunting task. Even the world's leading
-                companies spend countless years on. Our approach is divided into manageable development
-                phases. Each Phase focuses on a specific component for the end goal of making an autonomous vehicle.
-              </p><br />
-              <h3 className="text-2xl font-semibold mb-4 text-blue-300">Progress</h3>
-              <p className="text-gray-300">
-                During the 2024-25 school year, Phase 1 of the project was completed. The computer, a Raspberry Pi, 
-                is now connected to the throttle port of the car and can send a voltage signal to move the car
-                forward by using the MCP4725 circuit component.
-              </p>
+        <div id="build" className="booth">
+          {steps.map((s) => (
+            <section className="scene" data-shot={s.shot} key={s.shot}>
+              <div className="copy">
+                <h2>{s.title}</h2>
+                <p>{s.body}</p>
+                <img src={`${BASE}/photos/${s.img}.webp`} width={s.w} height={s.h} alt={s.alt} loading="lazy" style={{ aspectRatio: `${s.w} / ${s.h}` }} />
+              </div>
+            </section>
+          ))}
+
+          <section id="throttle" className="scene" data-shot="board">
+            <div className="copy">
+              <h2>This board stands in for the pedal</h2>
+              <p>The car reads its throttle as a voltage. The Raspberry Pi sends this MCP4725 a number, and the board turns it into that voltage on the car’s throttle port.</p>
+              <table>
+                <caption>What each part passes on</caption>
+                <tbody>
+                  <tr><th scope="row">Car battery</th><td>12 V</td></tr>
+                  <tr><th scope="row">LM2596 converter</th><td>5 V</td></tr>
+                  <tr><th scope="row">Raspberry Pi</th><td>a number, over I²C</td></tr>
+                  <tr><th scope="row">MCP4725</th><td>0 to 3.3 V</td></tr>
+                </tbody>
+              </table>
             </div>
-          </FadeIn>
+          </section>
         </div>
-      </section>
 
-      {/* Development Plans - Now above Phase 1 */}
-      <section className="py-20 relative">
-        <CircuitLines className="absolute inset-0 z-0 opacity-10" />
-        <div className="container mx-auto px-4 relative z-10">
-          <FadeIn>
-            <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
-              Development <span className="text-blue-400">Plans</span>
-            </h2>
-            <p className="text-gray-300 text-center max-w-3xl mx-auto mb-12">
-              Our approach is divided into four key phases, with Phase 1 already successfully completed. Click on each
-              phase to learn more about our implementation details and future plans.
-            </p>
+        <section className="scene" data-shot="drive">
+          <div className="copy">
+            <h2>Try the throttle</h2>
+            <p>The touchscreen in the car has the same two settings. Voltage climbs a tenth of a volt each second so the tires can grip, the way it does in <a href={`${CODE}/blob/master/backend.py`}>our code</a>.</p>
+            <Throttle />
+          </div>
+        </section>
 
-            <PhaseDetails />
-          </FadeIn>
-        </div>
-      </section>
-
-      {/* Photo Gallery */}
-      <section className="py-20 bg-gray-900/50 relative">
-        <div className="container mx-auto px-4 relative z-10">
-          <FadeIn>
-            <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
-              Project <span className="text-teal-400">Gallery</span>
-            </h2>
-            <div className="max-w-5xl mx-auto">
-              <PhotoGallery />
+        <div id="next">
+          <section className="scene" data-shot="roadmap">
+            <div className="copy">
+              <h2>Three phases to go</h2>
+              <p>Everything past this point is planned, not built. What you see on the car is a sketch of where it could go.</p>
             </div>
-          </FadeIn>
+          </section>
+          <section className="scene" data-shot="brake">
+            <div className="copy">
+              <h2>Phase 2: brakes</h2>
+              <p>A linear actuator will push the brake pedal, with feedback on how well the car is slowing and an override so a person can always take over.</p>
+            </div>
+          </section>
+          <section className="scene" data-shot="steer">
+            <div className="copy">
+              <h2>Phase 3: steering</h2>
+              <p>Next the computer gets the wheel. We haven’t settled on how it will turn it yet.</p>
+            </div>
+          </section>
+          <section className="scene" data-shot="auto">
+            <div className="copy">
+              <h2>Phase 4: driving itself</h2>
+              <p>Cameras and computer vision will read the road and decide what the throttle, brakes and steering should do.</p>
+            </div>
+          </section>
         </div>
-      </section>
 
-      {/* Footer with Donate Link */}
-      <Footer />
-    </main>
+        <section id="photos" className="photos" data-opaque>
+          <h2>Photos from the shop</h2>
+          <div className="grid">
+            {photos.map((p) => (
+              <figure key={p.img} className={p.img}>
+                <img src={`${BASE}/photos/${p.img}.webp`} width={p.w} height={p.h} alt={p.alt} loading="lazy" />
+                <figcaption>{p.cap}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        <footer className="end" data-shot="end">
+          <h2>Follow along</h2>
+          <ul>
+            <li><a href={INSTAGRAM}>Instagram <span>@arcc_ev</span></a></li>
+            <li><a href={CODE}>Code <span>GitHub</span></a></li>
+            <li><a href={DOC}>Phase 1 write-up <span>Google Docs</span></a></li>
+          </ul>
+          <p>Arlington Career Center, Arlington, Virginia</p>
+        </footer>
+      </main>
+    </>
   )
 }
-
