@@ -12,7 +12,7 @@ const steps = [
   { shot: 'paint', title: 'We went with purple', body: 'The bare frame sat on jack stands in the paint booth and came out metallic.', img: 'paint', w: 1200, h: 937, alt: 'The frame in the paint booth, freshly painted purple' },
   { shot: 'motor', title: 'Motor in, wheels on', body: 'The motor lies across the frame behind the seat and drives the single back wheel. The two front wheels steer.', img: 'motor', w: 1200, h: 1605, alt: 'The finned aluminum motor beside the open electronics box, with orange high-voltage cables' },
   { shot: 'electrics', title: 'The battery rides in the nose', body: 'The blue cells sit up front with the battery management unit beside them. High-voltage cable is always orange, so you know what not to touch.', img: 'battery', w: 1200, h: 1604, alt: 'Blue battery cells and control electronics in the open nose of the car' },
-  { shot: 'panels', title: 'Panels, glass and one seat', body: 'The windscreen says One Off. Drag the car to turn it around.', img: 'seat', w: 1200, h: 1609, alt: 'The driver’s seat and steering wheel seen from above the hood' },
+  { shot: 'panels', title: 'Panels, glass and one seat', body: 'The windscreen says One Off. Drag to look around it.', img: 'seat', w: 1200, h: 1609, alt: 'The driver’s seat and steering wheel seen from above the hood' },
 ]
 
 const photos = [

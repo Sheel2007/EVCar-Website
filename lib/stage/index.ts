@@ -8,11 +8,13 @@ import { canvasTexture, makeCar } from './car'
 import { makeWorld } from './world'
 import { makeBoard } from './board'
 import { live } from '../throttle'
+import { mountSteps } from '../steps'
 
 /*
  * One scene, driven by scroll. Every element with [data-shot] names a shot
  * below. When that element is centred in the window its shot is fully on, and
- * in between the two neighbouring shots are blended.
+ * in between the two neighbouring shots are blended. lib/steps.ts plays the
+ * scroll from one to the next.
  */
 interface Shot {
   az: number; el: number; r: number // camera orbit in degrees, metres
@@ -20,8 +22,9 @@ interface Shot {
   sx: number; sy: number // shift the subject across the frame, fraction of width / height
   build: number; booth: number; night: number; cruise: number
   steer: number; brake: number; scan: number; title: number; board: number; fov: number
+  up: number // extra lift on phones, where a tall panel covers the lower half
 }
-const base: Shot = { az: 35, el: 9, r: 5, tx: 0, ty: 0.6, tz: 0, sx: 0, sy: 0, build: 6, booth: 0, night: 0, cruise: 0, steer: 0, brake: 0, scan: 0, title: 0, board: 0, fov: 32 }
+const base: Shot = { az: 35, el: 9, r: 5, tx: 0, ty: 0.6, tz: 0, sx: 0, sy: 0, build: 6, booth: 0, night: 0, cruise: 0, steer: 0, brake: 0, scan: 0, title: 0, board: 0, fov: 32, up: 0 }
 const shop: Shot = { ...base, booth: 1, sx: 0.17, el: 16, r: 6.6, ty: 0.45 }
 
 const SHOTS: Record<string, Shot> = {
@@ -34,7 +37,7 @@ const SHOTS: Record<string, Shot> = {
   electrics: { ...shop, az: -30, el: 29, r: 5.3, tx: 0.55, ty: 0.5, build: 5, sx: 0.17 },
   panels: { ...shop, az: 27, el: 11, r: 5.7, build: 6 },
   board: { ...shop, az: 128, el: 17, r: 8.2, tx: 0, ty: 0.75, board: 1, sx: 0.21 },
-  drive: { ...base, az: 152, el: 9, r: 5.4, tx: 0.3, ty: 0.75, sx: 0.17, night: 0.35 },
+  drive: { ...base, az: 152, el: 9, r: 5.4, tx: 0.3, ty: 0.75, sx: 0.17, night: 0.35, up: 0.11 },
   roadmap: { ...base, az: 60, el: 12, r: 6, sx: 0.16, night: 0.75, cruise: 0.25 },
   brake: { ...base, az: -128, el: 33, r: 2.3, tx: 0.72, ty: 0.42, tz: 0, sx: 0.2, build: 5, night: 0.62, cruise: 0.12, brake: 1 },
   steer: { ...base, az: 28, el: 24, r: 5, tx: 0.5, ty: 0.5, sx: 0.17, night: 0.78, cruise: 0.3, steer: 1 },
@@ -49,7 +52,7 @@ const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 -
 
 export interface StageHandle { dispose(): void }
 
-export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; script: string }): StageHandle {
+export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; text: string; script: string }, onReady: () => void): StageHandle {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const low = matchMedia('(pointer: coarse)').matches || innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4
 
@@ -114,21 +117,15 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
   /* Title set in the scene, so the car and the flowers stand in front of it */
   const title = new THREE.Group()
   const lineMat = (text: string) => {
-    const size = 400, c = document.createElement('canvas').getContext('2d')!
-    const font = `800 ${size}px ${fonts.display}, sans-serif`
-    c.canvas.style.fontStretch = 'expanded'
+    const font = `400 320px ${fonts.display}, sans-serif`
+    const c = document.createElement('canvas').getContext('2d')!
     c.font = font
-    if ('fontStretch' in c) (c as unknown as { fontStretch: string }).fontStretch = 'expanded'
-    if ('letterSpacing' in c) (c as unknown as { letterSpacing: string }).letterSpacing = '-12px'
-    const w = Math.ceil(c.measureText(text).width) + 20, h = Math.round(size * 1.05)
-    const map = canvasTexture(w, h, (k) => {
-      k.font = font
-      if ('fontStretch' in k) (k as unknown as { fontStretch: string }).fontStretch = 'expanded'
-      if ('letterSpacing' in k) (k as unknown as { letterSpacing: string }).letterSpacing = '-12px'
-      k.fillStyle = '#fff'; k.textBaseline = 'alphabetic'; k.fillText(text, 8, size * 0.86)
-    })
+    const m0 = c.measureText(text), up = Math.ceil(m0.actualBoundingBoxAscent) + 8
+    const w = Math.ceil(m0.width) + 16, h = up + Math.ceil(m0.actualBoundingBoxDescent) + 8
+    const map = canvasTexture(w, h, (k) => { k.font = font; k.fillStyle = '#fff'; k.fillText(text, 8, up) })
     map.generateMipmaps = true
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w / h, 1), new THREE.MeshBasicMaterial({ map, transparent: true, color: new THREE.Color(1.5, 1.42, 1.36), depthWrite: false }))
+    // Comes out as --sun (near enough) once the film curve has been applied
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w / h, 1), new THREE.MeshBasicMaterial({ map, transparent: true, color: new THREE.Color(1.87, 0.646, 0.118), depthWrite: false }))
     m.userData.aspect = w / h
     return m
   }
@@ -136,7 +133,7 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
   title.add(...wide, ...tall)
   camera.add(title)
 
-  const board = makeBoard(fonts.display)
+  const board = makeBoard(fonts.text)
   camera.add(board)
 
   /* Post: light bloom for lamps and the low sun. Skipped on phones. */
@@ -183,14 +180,19 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
 
   /* ------------------------------------------------------------------- input */
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 }
-  let spinV = 0, yaw = 0, dragging = false, px = 0
+  // Dragging orbits the camera. The car itself always points down the road.
+  let spinV = 0, yaw = 0, pitch = 0, dragging = false, px = 0, py = 0
   const onMove = (e: PointerEvent) => {
     if (e.pointerType === 'mouse') { mouse.x = (e.clientX / innerWidth) * 2 - 1; mouse.y = (e.clientY / innerHeight) * 2 - 1 }
-    if (dragging) { spinV = (e.clientX - px) * 0.0085; yaw += spinV; px = e.clientX; dirty = true }
+    if (dragging) {
+      spinV = (e.clientX - px) * 0.0075; yaw += spinV; px = e.clientX
+      if (e.pointerType === 'mouse') pitch = Math.min(0.75, Math.max(-0.3, pitch + (e.clientY - py) * 0.004))
+      py = e.clientY; dirty = true
+    }
   }
   const onDown = (e: PointerEvent) => {
     if ((e.target as HTMLElement).closest('a,button,input,label,[data-solid],p,h1,h2,h3,figure')) return
-    dragging = true; px = e.clientX; document.documentElement.classList.add('is-turning')
+    dragging = true; px = e.clientX; py = e.clientY; spinV = 0; document.documentElement.classList.add('is-turning')
   }
   const onUp = () => { dragging = false; document.documentElement.classList.remove('is-turning') }
   addEventListener('pointermove', onMove, { passive: true })
@@ -201,15 +203,15 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
   /* -------------------------------------------------------------------- loop */
   const cur: Shot = { ...SHOTS.hero }
   let pos = scrollY, travel = 0, speed = 0, last = performance.now(), raf = 0, dirty = true, slow = 0, frames = 0
-  let intro = still ? 1 : 0
+  let intro = still ? 1 : 0, shown = false, gone = false
 
   const sample = (y: number) => {
     let i = 0
     while (i < marks.length - 2 && y > marks[i + 1].y) i++
     const a = marks[i], b = marks[Math.min(i + 1, marks.length - 1)]
     let t = clamp01((y - a.y) / Math.max(1, b.y - a.y))
-    // Rest on each shot for a moment either side of centre
-    t = still ? (t < 0.5 ? 0 : 1) : smooth(clamp01((t - 0.14) / 0.72))
+    // The photos hide the stage on the way to the last shot, so swap behind them
+    if (still || b.name === 'end') t = t < 0.5 ? 0 : 1
     for (const k of KEYS) cur[k] = a.shot[k] + (b.shot[k] - a.shot[k]) * t
     return t < 0.5 ? a.name : b.name
   }
@@ -224,24 +226,32 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
     const top = scrollY, bottom = top + innerHeight
     const covered = covers.some(([a, b]) => a <= top + 60 && b >= top + 60)
     if (covered) document.documentElement.dataset.scene = 'photos'
-    if (document.hidden || covers.some(([a, b]) => a <= top && b >= bottom)) return
+    const hidden = covers.some(([a, b]) => a <= top && b >= bottom)
+    // Reveal once a few frames are up, or straight away if the photos cover the stage
+    if (!shown && (frames >= 4 || hidden)) { shown = true; canvas.dataset.ready = 'true'; onReady() }
+    if (document.hidden || hidden) return
 
     const before = pos
     pos = still ? top : damp(pos, top, 9, dt)
     if (Math.abs(pos - top) < 0.3) pos = top
-    if (still && !dirty && before === pos && !live.running) return
+    if (still && shown && !dirty && before === pos && !live.running) return
     dirty = false
     const name = sample(pos)
     if (!covered && document.documentElement.dataset.scene !== name) document.documentElement.dataset.scene = name
 
-    intro = Math.min(1, intro + dt / 2.2)
+    if (shown) intro = Math.min(1, intro + dt / 2.2)
     const open = 1 - Math.pow(1 - intro, 4)
 
     mouse.sx = damp(mouse.sx, still ? 0 : mouse.x, 3.5, dt)
     mouse.sy = damp(mouse.sy, still ? 0 : mouse.y, 3.5, dt)
     if (!dragging) {
       yaw += spinV; spinV *= Math.exp(-4 * dt)
-      if (Math.abs(spinV) < 0.001) yaw = damp(yaw, Math.round(yaw / (Math.PI * 2)) * Math.PI * 2, 1.6, dt)
+      // Stay where you were left, then line up again on the way to the next scene
+      if (Math.abs(pos - top) > 2) {
+        spinV = 0
+        yaw = damp(yaw, Math.round(yaw / (Math.PI * 2)) * Math.PI * 2, 4, dt)
+        pitch = damp(pitch, 0, 4, dt)
+      }
     }
 
     // The control panel owns the car's speed while it is on screen
@@ -255,7 +265,6 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
     const wob = cur.steer * (still ? 0.8 : Math.sin(time * 0.9))
     const brakeNow = cur.brake * (still ? 1 : smooth(clamp01(0.5 + 0.9 * Math.sin(time * 1.4))))
     car.set({ build: cur.build, travel, steer: wob, brake: brakeNow, lights: cur.night * (1 - cur.booth), showActuator: cur.brake > 0.35 })
-    car.group.rotation.y = yaw + mouse.sx * 0.06 * cur.title
     car.group.position.y = Math.sin(travel * 2.1) * 0.0025 * Math.min(1, speed / 4)
 
     world.u.uTime.value = time
@@ -276,12 +285,11 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
     fill.intensity = (0.75 - 0.5 * cur.night) * (1 - cur.booth) + 0.7 * cur.booth
     ;(catcher.material as THREE.ShadowMaterial).opacity = 0.5 - 0.12 * cur.booth
     ;(ao.material as THREE.MeshBasicMaterial).opacity = clamp01((cur.build - 3.3) / 0.6) * 0.6
-    ao.rotation.y = catcher.rotation.y = car.group.rotation.y
     bloom.strength = 0.26 * (1 - cur.booth)
 
     // Camera
-    const az = THREE.MathUtils.degToRad(cur.az + mouse.sx * 3.5 + (1 - open) * 26)
-    const el = THREE.MathUtils.degToRad(Math.max(1.5, cur.el - mouse.sy * 1.6 + (1 - open) * 5))
+    const az = THREE.MathUtils.degToRad(cur.az + mouse.sx * 3.5 + (1 - open) * 26) + yaw
+    const el = Math.min(1.35, Math.max(0.026, THREE.MathUtils.degToRad(cur.el - mouse.sy * 1.6 + (1 - open) * 5) + pitch))
     const fit = portrait ? Math.min(2, 1.14 / camera.aspect ** 0.85) : Math.max(1, 1.5 / camera.aspect)
     const close = cur.brake
     const r = cur.r * (portrait ? 1 + 0.12 * cur.title : 1) * (fit + (Math.min(fit, 1.4) - fit) * close) * (1 + (1 - open) * 0.25)
@@ -290,7 +298,7 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
     camera.position.y = Math.max(0.22, camera.position.y)
     camera.lookAt(tmp)
     camera.fov = cur.fov + Math.min(5, speed * 0.5)
-    const shiftX = portrait ? 0 : cur.sx, shiftY = portrait ? 0.22 * clamp01((cur.sx - 0.03) * 10) - cur.sy * 1.7 : cur.sy
+    const shiftX = portrait ? 0 : cur.sx, shiftY = portrait ? 0.22 * clamp01((cur.sx - 0.03) * 10) - cur.sy * 1.7 + cur.up : cur.sy
     camera.setViewOffset(W, H, -shiftX * W, shiftY * H, W, H)
     camera.updateProjectionMatrix()
 
@@ -303,7 +311,7 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
       const place = (m: THREE.Mesh, width: number, y: number) => {
         const h = width / m.userData.aspect
         m.scale.set(h, h, 1); m.position.set(-shiftX * vw, y * vh + gone * vh * 0.35, -d)
-        ;(m.material as THREE.MeshBasicMaterial).opacity = open * clamp01(1.4 * cur.title)
+        ;(m.material as THREE.MeshBasicMaterial).opacity = clamp01(1.4 * cur.title)
         return h / vh
       }
       if (portrait) {
@@ -326,7 +334,6 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
 
     if (composer) composer.render(dt)
     else renderer.render(scene, camera)
-    if (frames === 1) canvas.dataset.ready = 'true'
 
     // Drop resolution if the machine can't hold frame rate
     frames++
@@ -341,12 +348,19 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
   ro.observe(document.body)
   resize()
   pos = scrollY
-  raf = requestAnimationFrame(frame)
+  // Build every shader up front, off the main thread where the browser can, so no scene stalls later
+  if (composer) renderer.setRenderTarget(composer.readBuffer)
+  const compiled = renderer.compileAsync(scene, camera).catch(() => {})
+  renderer.setRenderTarget(null)
+  compiled.then(() => { if (!gone) { last = performance.now(); raf = requestAnimationFrame(frame) } })
+  const unstep = still ? undefined : mountSteps()
   if (process.env.NODE_ENV === 'development') (window as unknown as Record<string, unknown>).__stage = { scene, camera, cur, SHOTS, renderer, get info() { return { dpr, slow, frames } } }
 
   return {
     dispose() {
+      gone = true
       cancelAnimationFrame(raf)
+      unstep?.()
       ro.disconnect()
       removeEventListener('pointermove', onMove)
       removeEventListener('pointerdown', onDown)

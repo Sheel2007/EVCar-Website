@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, Yesteryear } from 'next/font/google'
+import { Boldonse, Familjen_Grotesk, Yesteryear } from 'next/font/google'
+import { Loader } from '@/components/loader'
 import './globals.css'
 
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--archivo', display: 'swap' })
+// Round letters like the wheels, tight uprights like the tubing
+const display = Boldonse({ subsets: ['latin'], weight: '400', variable: '--display', display: 'swap' })
+const text = Familjen_Grotesk({ subsets: ['latin'], variable: '--text', display: 'swap' })
 // Only used for the lettering on the car's windscreen
 const script = Yesteryear({ subsets: ['latin'], weight: '400', variable: '--script', display: 'swap' })
 
@@ -17,8 +20,12 @@ export const viewport: Viewport = { themeColor: '#17111f', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scene="hero" className={`${archivo.variable} ${script.variable}`} suppressHydrationWarning>
-      <body>{children}</body>
+    <html lang="en" data-scene="hero" data-loading="" className={`${display.variable} ${text.variable} ${script.variable}`} suppressHydrationWarning>
+      <body>
+        <noscript><style>{'.loader{display:none}'}</style></noscript>
+        <Loader />
+        {children}
+      </body>
     </html>
   )
 }

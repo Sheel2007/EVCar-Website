@@ -19,6 +19,7 @@ Then open http://localhost:3000/EVCar-Website. Pushing to `master` builds and de
 |---|---|
 | `app/page.tsx` | All the words, links and photos |
 | `app/globals.css` | All the styling |
+| `lib/steps.ts` | One scroll, swipe or arrow key plays the next scene |
 | `lib/stage/index.ts` | Camera and lighting for each section. Edit the `SHOTS` table to reframe one |
 | `lib/stage/car.ts` | The car, modelled in code from photos, in metres |
 | `lib/stage/world.ts` | Sky, road, flowers and paint booth |
