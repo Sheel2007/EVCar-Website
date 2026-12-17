@@ -4,7 +4,7 @@ import { Throttle } from '@/components/throttle'
 const BASE = '/EVCar-Website'
 const CODE = 'https://github.com/Sheel2007/EVCar'
 const DOC = 'https://docs.google.com/document/d/198ZGn4bPbO_Ejp-BZFpTSupH--6fiNbeu99o9SlmzuQ/edit?usp=sharing'
-const INSTAGRAM = 'https://www.instagram.com/arcc_ev/'
+const INSTAGRAM = 'https://www.instagram.com/runittillitblows/'
 
 const steps = [
   { shot: 'rods', title: 'It started as a stack of tube', body: 'The car is a Switch, a three-wheeler from Switch Labs that schools can build themselves. This stack of steel became the chassis.', img: 'rods', w: 1200, h: 1607, alt: 'Bare steel tubes laid side by side on a wooden rack in the shop' },
@@ -47,7 +47,7 @@ export default function Page() {
         <section className="scene" data-shot="intro">
           <div className="copy">
             <h2>One control at a time</h2>
-            <p>Handing a whole car to a computer is too much to do at once, so we split it into four phases: throttle, brakes, steering, and then driving on its own.</p>
+            <p>Handing a whole car to a computer is too much to do at once, so we split it into four phases: throttle, brakes, steering and object detection.</p>
             <p>We finished the throttle in the 2024–25 school year. A Raspberry Pi can now move the car forward.</p>
           </div>
         </section>
@@ -97,19 +97,19 @@ export default function Page() {
           </section>
           <section className="scene" data-shot="brake">
             <div className="copy">
-              <h2>Phase 2: brakes</h2>
+              <h2>Phase 2: Brakes</h2>
               <p>A linear actuator will push the brake pedal, with feedback on how well the car is slowing and an override so a person can always take over.</p>
             </div>
           </section>
           <section className="scene" data-shot="steer">
             <div className="copy">
-              <h2>Phase 3: steering</h2>
+              <h2>Phase 3: Steering</h2>
               <p>Next the computer gets the wheel. We haven’t settled on how it will turn it yet.</p>
             </div>
           </section>
           <section className="scene" data-shot="auto">
             <div className="copy">
-              <h2>Phase 4: driving itself</h2>
+              <h2>Phase 4: Object&nbsp;Detection</h2>
               <p>Cameras and computer vision will read the road and decide what the throttle, brakes and steering should do.</p>
             </div>
           </section>
@@ -130,7 +130,7 @@ export default function Page() {
         <footer className="end" data-shot="end">
           <h2>Follow along</h2>
           <ul>
-            <li><a href={INSTAGRAM}>Instagram <span>@arcc_ev</span></a></li>
+            <li><a href={INSTAGRAM}>Instagram <span>@runittillitblows</span></a></li>
             <li><a href={CODE}>Code <span>GitHub</span></a></li>
             <li><a href={DOC}>Phase 1 write-up <span>Google Docs</span></a></li>
           </ul>
