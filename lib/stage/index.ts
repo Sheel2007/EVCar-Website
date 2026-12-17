@@ -7,6 +7,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { canvasTexture, makeCar } from './car'
 import { makeWorld } from './world'
 import { makeBoard } from './board'
+import { mountLabels } from './labels'
 import { live } from '../throttle'
 import { mountSteps } from '../steps'
 
@@ -25,7 +26,7 @@ interface Shot {
   up: number // extra lift on phones, where a tall panel covers the lower half
 }
 const base: Shot = { az: 35, el: 9, r: 5, tx: 0, ty: 0.6, tz: 0, sx: 0, sy: 0, build: 6, booth: 0, night: 0, cruise: 0, steer: 0, brake: 0, scan: 0, title: 0, board: 0, fov: 32, up: 0 }
-const shop: Shot = { ...base, booth: 1, sx: 0.17, el: 16, r: 6.6, ty: 0.45 }
+const shop: Shot = { ...base, booth: 1, sx: 0.2, el: 16, r: 6.6, ty: 0.45 }
 
 const SHOTS: Record<string, Shot> = {
   hero: { ...base, az: 44, el: 4.5, r: 5.1, ty: 0.68, sx: 0.03, title: 1 },
@@ -34,7 +35,7 @@ const SHOTS: Record<string, Shot> = {
   frame: { ...shop, az: 52, el: 15, build: 2 },
   paint: { ...shop, az: 22, el: 12, r: 6, build: 3 },
   motor: { ...shop, az: 146, el: 20, r: 4.1, tx: -0.65, ty: 0.5, build: 4 },
-  electrics: { ...shop, az: -30, el: 29, r: 5.3, tx: 0.55, ty: 0.5, build: 5, sx: 0.17 },
+  electrics: { ...shop, az: -30, el: 29, r: 5.3, tx: 0.55, ty: 0.5, build: 5, sx: 0.2 },
   panels: { ...shop, az: 27, el: 11, r: 5.7, build: 6 },
   board: { ...shop, az: 128, el: 17, r: 8.2, tx: 0, ty: 0.75, board: 1, sx: 0.21 },
   drive: { ...base, az: 152, el: 9, r: 5.4, tx: 0.3, ty: 0.75, sx: 0.17, night: 0.35, up: 0.11 },
@@ -52,7 +53,7 @@ const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 -
 
 export interface StageHandle { dispose(): void }
 
-export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; text: string; script: string }, onReady: () => void): StageHandle {
+export function mountStage(canvas: HTMLCanvasElement, labelHost: HTMLElement, fonts: { display: string; text: string; script: string }, onReady: () => void): StageHandle {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const low = matchMedia('(pointer: coarse)').matches || innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4
 
@@ -158,7 +159,12 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
   let marks: { y: number; shot: Shot; name: string }[] = []
   const cover = [...document.querySelectorAll<HTMLElement>('[data-opaque]')]
   let covers: [number, number][] = []
+  const labels = mountLabels(labelHost)
+  let copyEnd = 0
   const measure = () => {
+    labels.measure()
+    const copy = document.querySelector('.booth .copy')!.getBoundingClientRect()
+    copyEnd = portrait ? 0 : copy.right + 16
     marks = [...document.querySelectorAll<HTMLElement>('[data-shot]')].map((el) => {
       const b = el.getBoundingClientRect(), name = el.dataset.shot!
       return { y: b.top + scrollY + b.height / 2 - innerHeight / 2, shot: SHOTS[name], name }
@@ -205,6 +211,7 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
   let pos = scrollY, travel = 0, speed = 0, last = performance.now(), raf = 0, dirty = true, slow = 0, frames = 0
   let intro = still ? 1 : 0, shown = false, gone = false
 
+  let rest = 0 // 1 when the camera has arrived at a shot
   const sample = (y: number) => {
     let i = 0
     while (i < marks.length - 2 && y > marks[i + 1].y) i++
@@ -213,6 +220,7 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
     // The photos hide the stage on the way to the last shot, so swap behind them
     if (still || b.name === 'end') t = t < 0.5 ? 0 : 1
     for (const k of KEYS) cur[k] = a.shot[k] + (b.shot[k] - a.shot[k]) * t
+    rest = clamp01(Math.abs(t - 0.5) * 12 - 5)
     return t < 0.5 ? a.name : b.name
   }
 
@@ -302,6 +310,9 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
     camera.setViewOffset(W, H, -shiftX * W, shiftY * H, W, H)
     camera.updateProjectionMatrix()
 
+    camera.updateMatrixWorld()
+    labels.update(name, rest, camera, W, H, copyEnd, portrait)
+
     // Title plane sits behind the car and scales to the window
     title.visible = cur.title > 0.01
     if (title.visible) {
@@ -361,6 +372,7 @@ export function mountStage(canvas: HTMLCanvasElement, fonts: { display: string; 
       gone = true
       cancelAnimationFrame(raf)
       unstep?.()
+      labels.dispose()
       ro.disconnect()
       removeEventListener('pointermove', onMove)
       removeEventListener('pointerdown', onDown)

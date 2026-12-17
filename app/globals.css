@@ -103,7 +103,18 @@ main { position: relative; z-index: 2; touch-action: pan-y; cursor: grab; }
 .copy > h2 + * { margin-top: 1.4rem; }
 .booth, .photos { color: var(--plum); }
 :is(.booth, .photos) h2 { color: var(--paint); }
-.booth img { width: auto; height: min(38vh, 380px); margin-top: 1.8rem; }
+.lead { font-size: 1.28em; line-height: 1.34; font-weight: 500; }
+.copy > .lead + p { margin-top: 0.8em; }
+.booth figure { margin-top: 1.5rem; }
+.booth figure img { width: 100%; height: min(31svh, 340px); object-fit: cover; }
+.booth figcaption { margin-top: 0.5em; font-size: 1rem; }
+
+/* ---- names pinned to the car ---- */
+.labels { position: fixed; inset: 0; height: 100lvh; z-index: 2; pointer-events: none; }
+.labels svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.labels line { stroke: var(--hv); stroke-width: 2; opacity: 0; }
+.labels circle { fill: var(--hv); stroke: var(--paper); stroke-width: 1.5; opacity: 0; }
+.labels span { position: absolute; top: 0; left: 0; padding: 0.22em 0.6em 0.28em; border-radius: 2px; background: var(--ink); color: var(--paper); white-space: nowrap; font-size: clamp(1rem, 0.9rem + 0.3vw, 1.2rem); font-weight: 600; line-height: 1.3; opacity: 0; }
 
 /* Words clear out as they reach the header, leaving the car alone between steps */
 @supports (animation-timeline: view()) {
@@ -114,7 +125,7 @@ main { position: relative; z-index: 2; touch-action: pan-y; cursor: grab; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 caption { text-align: left; padding-bottom: 0.5em; }
 th, td { text-align: left; font-weight: 400; padding: 0.55em 0; border-top: 1px solid rgb(27 13 40 / 0.28); }
-th { font-weight: 650; padding-right: 1em; }
+th { font-weight: 650; padding-right: 1em; white-space: nowrap; }
 
 /* ---- throttle ---- */
 .panel { background: var(--ink); color: var(--paper); padding: clamp(18px, 1.8vw, 28px); cursor: auto; touch-action: auto; }
@@ -161,12 +172,21 @@ figcaption { margin-top: 0.7em; max-width: 32em; }
 .end li span { font-weight: 400; }
 .end > p { grid-column: 1 / -1; font-size: 1rem; }
 
+/* ---- laptops ---- */
+@media (max-height: 960px) and (min-width: 821px) {
+  .scene { padding-top: 88px; padding-bottom: 36px; }
+  .booth figure img { height: 26svh; }
+  .trace { height: 110px; }
+}
+
 /* ---- short laptops ---- */
 @media (max-height: 780px) and (min-width: 821px) {
   .scene { padding-top: 80px; padding-bottom: 40px; }
   h2 { font-size: clamp(1.5rem, 1rem + 1.35vw, 2.2rem); }
   .copy > * + *, .copy > h2 + * { margin-top: 0.9rem; }
-  .copy { font-size: 1.125rem; }
+  .copy { font-size: 1.0625rem; }
+  .booth figure { margin-top: 1rem; }
+  .booth figure img { height: 29svh; }
   .panel > * + * { margin-top: 0.6rem; }
   .trace { height: 92px; }
   .readout strong { font-size: 2.4rem; }
@@ -180,7 +200,11 @@ figcaption { margin-top: 0.7em; max-width: 32em; }
   .copy { width: 100%; max-width: 560px; }
   .copy > h2 + * { margin-top: 0.8rem; }
   .booth .copy { text-shadow: 0 0 10px #cfced2, 0 0 4px #cfced2; }
-  .booth img { height: 21vh; margin-top: 1.1rem; }
+  .booth figure { margin-top: 0.9rem; }
+  .booth figure img { height: 15svh; }
+  .booth figcaption { display: none; }
+  th, td { padding: 0.4em 0; }
+  .lead { font-size: 1.12em; }
   .readout { display: grid; grid-template-columns: 7.4rem 1fr; align-items: center; }
   .readout p:first-child { display: contents; }
   .readout strong { font-size: 1.9rem; grid-row: 1 / 3; }
@@ -202,13 +226,13 @@ figcaption { margin-top: 0.7em; max-width: 32em; }
   .copy > h2 + * { margin-top: 0.4rem; }
   .copy > * + * { margin-top: 0.8rem; }
   th, td { padding: 0.35em 0; }
-  .booth img { height: 17vh; }
+  .booth figure { display: none; }
   .panel { padding: 12px 16px; }
   .trace { height: 40px; }
 }
 
 /* ---- no WebGL: photos carry it ---- */
-.no-stage :is(.stage, .shade) { display: none; }
+.no-stage :is(.stage, .shade, .labels) { display: none; }
 .no-stage .top { position: absolute; }
 .no-stage .hero { flex-direction: column; align-items: flex-start; justify-content: flex-end; padding-top: 120px; }
 .no-stage .hero h1 { position: static; width: auto; height: auto; clip-path: none; white-space: normal; font-family: var(--display), sans-serif; font-weight: 400; color: var(--sun); font-size: clamp(2rem, 6.4vw, 7rem); line-height: 1.5; }

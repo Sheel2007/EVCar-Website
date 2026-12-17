@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 
 export function Stage() {
   const ref = useRef<HTMLCanvasElement>(null)
+  const labels = useRef<HTMLDivElement>(null)
   useEffect(() => {
     let gone = false
     let handle: { dispose(): void } | undefined
@@ -18,8 +19,8 @@ export function Stage() {
         // Canvas textures need the real fonts in hand before they are drawn
         await Promise.all([document.fonts.load(`100px ${display}`), document.fonts.load(`600 40px ${text}`), document.fonts.load(`100px ${script}`)])
         const { mountStage } = await import('@/lib/stage')
-        if (gone || !ref.current) return
-        handle = mountStage(ref.current, { display, text, script }, reveal)
+        if (gone || !ref.current || !labels.current) return
+        handle = mountStage(ref.current, labels.current, { display, text, script }, reveal)
       } catch (err) {
         console.warn('3D view unavailable, showing photos instead.', err)
         root.classList.add('no-stage')
@@ -28,5 +29,5 @@ export function Stage() {
     })()
     return () => { gone = true; root.style.overflow = ''; handle?.dispose() }
   }, [])
-  return <div aria-hidden="true"><canvas ref={ref} className="stage" /><div className="shade" /></div>
+  return <div aria-hidden="true"><canvas ref={ref} className="stage" /><div className="shade" /><div ref={labels} className="labels" /></div>
 }
