@@ -1,6 +1,6 @@
-# Career Center EV website
+# Grace Hopper EV website
 
-The site for Arlington Career Center's electric vehicle project: https://sheel2007.github.io/EVCar-Website/
+The site for the Grace Hopper Center's electric vehicle project: https://sheel2007.github.io/EVCar-Website/
 
 The car's own code lives in [Sheel2007/EVCar](https://github.com/Sheel2007/EVCar).
 

@@ -70,9 +70,9 @@ export default function Page() {
 
       <main>
         <section id="top" className="hero" data-shot="hero">
-          <h1>Career Center EV</h1>
+          <h1>Grace Hopper EV</h1>
           <img className="fallback" src={`${BASE}/photos/trailer-front.webp`} alt="The finished purple car on a trailer" width={1200} height={1586} />
-          <p className="lede">Students at Arlington Career Center built this electric car. Now we’re teaching it to drive itself.</p>
+          <p className="lede">Students at the Grace Hopper Center built this electric car. Now we’re teaching it to drive itself.</p>
           <a className="down" href="#build">Scroll to take it apart</a>
         </section>
 
@@ -173,7 +173,7 @@ export default function Page() {
             <li><a href={CODE}>Code <span>GitHub</span></a></li>
             <li><a href={DOC}>Phase 1 write-up <span>Google Docs</span></a></li>
           </ul>
-          <p>Arlington Career Center, Arlington, Virginia</p>
+          <p>Grace Hopper Center, Arlington, Virginia. Formerly Arlington Career Center.</p>
         </footer>
       </main>
     </>

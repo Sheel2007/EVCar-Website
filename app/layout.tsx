@@ -11,9 +11,9 @@ const script = Yesteryear({ subsets: ['latin'], weight: '400', variable: '--scri
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://sheel2007.github.io'),
-  title: 'Career Center EV',
-  description: 'A three-wheeled electric car built by students at Arlington Career Center, being taught to drive itself one control at a time.',
-  openGraph: { title: 'Career Center EV', description: 'A student-built electric car, learning to drive itself.', images: ['/EVCar-Website/og.jpg'], type: 'website' },
+  title: 'Grace Hopper EV',
+  description: 'A three-wheeled electric car built by students at the Grace Hopper Center in Arlington, Virginia, being taught to drive itself one control at a time.',
+  openGraph: { title: 'Grace Hopper EV', description: 'A student-built electric car, learning to drive itself.', images: ['/EVCar-Website/og.jpg'], type: 'website' },
   twitter: { card: 'summary_large_image' },
 }
 export const viewport: Viewport = { themeColor: '#17111f', width: 'device-width', initialScale: 1, viewportFit: 'cover' }

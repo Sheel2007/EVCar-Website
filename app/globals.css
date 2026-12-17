@@ -45,7 +45,7 @@ img { display: block; max-width: 100%; height: auto; }
 .shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 .shade::before, .shade::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s; }
 .shade::before { background: linear-gradient(90deg, rgb(27 13 40 / 0.78), rgb(27 13 40 / 0.5) 32%, transparent 58%); }
-.shade::after { background: linear-gradient(0deg, rgb(27 13 40 / 0.82), transparent 38%), linear-gradient(rgb(46 22 58 / 0.78), rgb(46 22 58 / 0.5) 8%, transparent 19%); }
+.shade::after { background: linear-gradient(0deg, rgb(27 13 40 / 0.82), transparent 38%), linear-gradient(rgb(46 22 58 / 0.78), rgb(46 22 58 / 0.4) 7%, transparent 14%); }
 :is([data-scene='drive'], [data-scene='roadmap'], [data-scene='brake'], [data-scene='steer'], [data-scene='auto'], [data-scene='intro']) .shade::before { opacity: 1; }
 :is([data-scene='hero'], [data-scene='end']) .shade::after { opacity: 1; }
 

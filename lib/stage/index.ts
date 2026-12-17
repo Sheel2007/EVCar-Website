@@ -29,7 +29,7 @@ const base: Shot = { az: 35, el: 9, r: 5, tx: 0, ty: 0.6, tz: 0, sx: 0, sy: 0, b
 const shop: Shot = { ...base, booth: 1, sx: 0.2, el: 16, r: 6.6, ty: 0.45 }
 
 const SHOTS: Record<string, Shot> = {
-  hero: { ...base, az: 44, el: 4.5, r: 5.1, ty: 0.68, sx: 0.03, title: 1 },
+  hero: { ...base, az: 44, el: 4.5, r: 5.1, ty: 0.68, sx: 0.03, sy: -0.04, up: -0.1, title: 1 },
   intro: { ...base, az: -122, el: 12, r: 5.9, ty: 0.6, sx: 0.18 },
   rods: { ...shop, az: 64, el: 33, r: 7.4, ty: 0.1, build: 0.9 },
   frame: { ...shop, az: 52, el: 15, build: 2 },
@@ -121,16 +121,22 @@ export function mountStage(canvas: HTMLCanvasElement, labelHost: HTMLElement, fo
     const font = `400 320px ${fonts.display}, sans-serif`
     const c = document.createElement('canvas').getContext('2d')!
     c.font = font
-    const m0 = c.measureText(text), up = Math.ceil(m0.actualBoundingBoxAscent) + 8
-    const w = Math.ceil(m0.width) + 16, h = up + Math.ceil(m0.actualBoundingBoxDescent) + 8
-    const map = canvasTexture(w, h, (k) => { k.font = font; k.fillStyle = '#fff'; k.fillText(text, 8, up) })
+    const m0 = c.measureText(text), pad = 34, up = Math.ceil(m0.actualBoundingBoxAscent) + pad
+    const w = Math.ceil(m0.width) + pad * 2, h = up + Math.ceil(m0.actualBoundingBoxDescent) + pad
+    const map = canvasTexture(w, h, (k) => { 
+      k.font = font; k.fillStyle = '#fff'
+      // A soft plum edge keeps the letters clear of the bright sky
+      k.shadowColor = 'rgba(70,40,60,.55)'; k.shadowBlur = 30
+      k.fillText(text, pad, up)
+    })
     map.generateMipmaps = true
     // Comes out as --sun (near enough) once the film curve has been applied
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w / h, 1), new THREE.MeshBasicMaterial({ map, transparent: true, color: new THREE.Color(1.87, 0.646, 0.118), depthWrite: false }))
     m.userData.aspect = w / h
+    m.userData.px = h
     return m
   }
-  const wide = [lineMat('Career Center EV')], tall = [lineMat('Career'), lineMat('Center EV')]
+  const wide = [lineMat('Grace Hopper EV')], tall = [lineMat('Grace'), lineMat('Hopper EV')]
   title.add(...wide, ...tall)
   camera.add(title)
 
@@ -326,11 +332,12 @@ export function mountStage(canvas: HTMLCanvasElement, labelHost: HTMLElement, fo
         return h / vh
       }
       if (portrait) {
-        const hh = place(tall[1], vw * 0.9, 0.2)
-        const k = (tall[1].scale.y * tall[0].userData.aspect)
-        place(tall[0], k, 0.2 + hh * 0.86)
-        tall[0].position.x = -(vw * 0.9 - k) / 2
-      } else place(wide[0], vw * 0.93, 0.225)
+        const hh = place(tall[1], vw * 0.93, 0.165)
+        // Same type size on both lines, stacked with a sliver between them
+        const up = (hh * tall[0].userData.px) / tall[1].userData.px, k = up * vh * tall[0].userData.aspect
+        place(tall[0], k, 0.165 + (hh + up) / 2 - 0.012)
+        tall[0].position.x = -(vw * 0.93 - k) / 2
+      } else place(wide[0], vw * 0.955, 0.272)
     }
 
     board.visible = cur.board > 0.01

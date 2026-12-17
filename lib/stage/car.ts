@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /*
- * The Career Center's Switch, measured off photos, in metres.
+ * The Grace Hopper Center's Switch, measured off photos, in metres.
  * x = forward, y = up, z = car's right. Rear axle x = 0, front axle x = 2.3.
  *
  * `build` runs 0..6 and follows the order the real car went together:
